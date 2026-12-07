@@ -1,0 +1,151 @@
+name: Build APK
+on: workflow_dispatch
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: Buat file project
+        run: |
+          mkdir -p www
+          cat > package.json <<'EOF'
+          {
+            "name": "appreferensi",
+            "version": "1.0.0",
+            "private": true,
+            "dependencies": {
+              "@capacitor/android": "^6.0.0",
+              "@capacitor/core": "^6.0.0"
+            },
+            "devDependencies": {
+              "@capacitor/cli": "^6.0.0"
+            }
+          }
+          EOF
+          cat > capacitor.config.json <<'EOF'
+          {
+            "appId": "com.panduan.referensi",
+            "appName": "Panduan Daftar",
+            "webDir": "www",
+            "server": {
+              "allowNavigation": ["blasthub.co", "*.blasthub.co"]
+            }
+          }
+          EOF
+          cat > www/index.html <<'EOF'
+          <!doctype html>
+          <html lang="id">
+          <head>
+          <meta charset="utf-8">
+          <meta name="viewport" content="width=device-width, initial-scale=1">
+          <title>Panduan Daftar</title>
+          <link rel="preconnect" href="https://fonts.googleapis.com">
+          <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+          <style>
+            :root{--ink:#12263a;--paper:#f4f7fb;--card:#fff;--accent:#16a37a;--accent-d:#0f7d5d;--soft:#e3f5ee;--muted:#5b6b7b}
+            *{box-sizing:border-box}
+            body{margin:0;font-family:"Plus Jakarta Sans",system-ui,sans-serif;background:var(--paper);color:var(--ink);line-height:1.55}
+            .wrap{max-width:480px;margin:0 auto;padding:0 20px 120px}
+            header{background:var(--ink);color:#fff;padding:44px 20px 64px;border-radius:0 0 32px 32px}
+            header .in{max-width:480px;margin:0 auto}
+            h1{font-size:30px;line-height:1.15;margin:0 0 12px;font-weight:800}
+            header p{margin:0;color:#c5d2df}
+            .code{margin-top:-36px;background:var(--card);border-radius:20px;padding:20px;box-shadow:0 10px 30px rgba(18,38,58,.12);display:flex;align-items:center;justify-content:space-between;gap:12px}
+            .code small{display:block;color:var(--muted);font-size:13px}
+            .code b{font-size:26px;letter-spacing:2px}
+            .copy{border:2px solid var(--accent);background:var(--soft);color:var(--accent-d);font:inherit;font-weight:600;padding:10px 16px;border-radius:12px}
+            h2{font-size:19px;margin:36px 0 12px}
+            .steps{list-style:none;margin:0;padding:0;counter-reset:s}
+            .steps li{counter-increment:s;position:relative;padding:4px 0 18px 48px}
+            .steps li::before{content:counter(s);position:absolute;left:0;top:0;width:32px;height:32px;border-radius:50%;background:var(--accent);color:#fff;font-weight:800;display:grid;place-items:center}
+            .steps li::after{content:"";position:absolute;left:15px;top:36px;bottom:4px;width:2px;background:#cdd9e5}
+            .steps li:last-child::after{display:none}
+            .steps b{display:block}
+            .steps span{color:var(--muted);font-size:15px}
+            .note{background:#fff7dd;border-radius:14px;padding:14px 16px;font-size:14px;color:#5a4a12;margin-top:28px}
+            .bar{position:fixed;left:0;right:0;bottom:0;background:rgba(244,247,251,.96);padding:14px 20px calc(14px + env(safe-area-inset-bottom));border-top:1px solid #dde5ee}
+            .btn{display:block;max-width:440px;margin:0 auto;text-align:center;text-decoration:none;background:var(--accent);color:#fff;font-weight:800;font-size:18px;padding:16px;border-radius:14px}
+            .btn:active{background:var(--accent-d)}
+            :focus-visible{outline:3px solid #ffb400;outline-offset:2px}
+          </style>
+          </head>
+          <body>
+          <header><div class="in">
+            <h1>Daftar lewat referensi saya</h1>
+            <p>Ikuti langkah singkat di bawah. Pendaftaran memakai kode referensi saya.</p>
+          </div></header>
+
+          <main class="wrap">
+            <div class="code">
+              <div><small>Kode referensi</small><b id="kode">DAMA3257</b></div>
+              <button class="copy" id="salin" type="button">Salin</button>
+            </div>
+
+            <h2>Cara daftar</h2>
+            <ol class="steps">
+              <li><b>Tekan tombol Daftar Sekarang</b><span>Halaman masuk akan terbuka. Pilih Daftar di halaman itu.</span></li>
+              <li><b>Isi data diri</b><span>Gunakan data yang benar agar akun mudah diverifikasi.</span></li>
+              <li><b>Kode terisi otomatis</b><span>Kolom referensi diisi kode di atas dan tidak bisa diubah.</span></li>
+              <li><b>Selesai</b><span>Akunmu tercatat lewat referensi saya.</span></li>
+            </ol>
+
+            <div class="note">Halaman ini bukan situs resmi. Ini panduan pribadi yang memakai kode referensi saya.</div>
+          </main>
+
+          <div class="bar"><a class="btn" href="https://blasthub.co/auth/login?ref=DAMA3257">Daftar Sekarang</a></div>
+
+          <script>
+            document.getElementById('salin').addEventListener('click', function(){
+              var b=this, t=document.getElementById('kode').textContent;
+              function ok(){b.textContent='Tersalin';setTimeout(function(){b.textContent='Salin'},1500)}
+              try{navigator.clipboard.writeText(t).then(ok,ok)}catch(e){ok()}
+            });
+          </script>
+          </body>
+          </html>
+          EOF
+      - run: npm install
+      - run: npx cap add android
+      - run: npx cap sync android
+      - name: Isi kode referensi otomatis
+        run: |
+          D=android/app/src/main/java/com/panduan/referensi
+          cat > $D/MainActivity.java <<'EOF'
+          package com.panduan.referensi;
+
+          import android.os.Bundle;
+          import android.webkit.WebView;
+          import com.getcapacitor.BridgeActivity;
+          import com.getcapacitor.BridgeWebViewClient;
+
+          public class MainActivity extends BridgeActivity {
+            private static final String JS = "(function(){if(window.__refLock)return;window.__refLock=true;var C='DAMA3257';function ok(i){var s=((i.name||'')+' '+(i.id||'')+' '+(i.placeholder||'')+' '+(i.getAttribute('aria-label')||'')).toLowerCase();return /referral|referensi|rujukan|invit|refcode|(^|[ _.-])ref($|[ _.-])/.test(s)}function setv(i){var d=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value');if(i.value!==C){d.set.call(i,C);i.dispatchEvent(new Event('input',{bubbles:true}));i.dispatchEvent(new Event('change',{bubbles:true}))}i.readOnly=true;i.style.pointerEvents='none'}function run(){document.querySelectorAll('input').forEach(function(i){if(i.type!=='password'&&i.type!=='hidden'&&ok(i))setv(i)})}run();new MutationObserver(run).observe(document.documentElement,{childList:true,subtree:true});setInterval(run,1000)})();";
+
+            @Override
+            public void onCreate(Bundle savedInstanceState) {
+              super.onCreate(savedInstanceState);
+              getBridge().getWebView().setWebViewClient(new BridgeWebViewClient(getBridge()) {
+                @Override
+                public void onPageFinished(WebView view, String url) {
+                  super.onPageFinished(view, url);
+                  if (url != null && url.contains("blasthub.co")) {
+                    view.evaluateJavascript(JS, null);
+                  }
+                }
+              });
+            }
+          }
+          EOF
+      - run: cd android && chmod +x gradlew && ./gradlew assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: apk-hasil
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          
